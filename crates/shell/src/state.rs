@@ -180,6 +180,9 @@ pub enum Field {
     Words,
     /// The address of a search engine of one's own.
     Engine,
+    /// When it gets light and dark by itself.
+    LightFrom,
+    DarkFrom,
     Filter,
     /// The search in what was copied.
     Clips,
@@ -348,7 +351,7 @@ pub enum Act {
     Night(bool),
     /// Windows and the apps, not our own theme.
     AllDark(bool),
-    /// Windows, the apps and our own theme.
+    /// What the theme tile switches.
     Dark(bool),
     /// Connect a paired device, or let it go.
     Device(u128, bool),

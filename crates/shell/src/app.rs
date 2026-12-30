@@ -272,6 +272,8 @@ pub struct App {
     pub dirty: u32,
     /// How many times something of the network was switched on or off.
     pub switched: u32,
+    /// What the time of day has last asked for: dark, light or nothing.
+    pub dusk: Option<bool>,
     /// Whether the audio thread keeps an eye on the microphones.
     microphones: bool,
     /// What the network thread keeps an eye on.
@@ -486,6 +488,7 @@ impl App {
             shown: Shown::default(),
             dirty: topic::ALL,
             switched: 0,
+            dusk: None,
             microphones: false,
             watched: Default::default(),
             timers: vec![],
@@ -899,6 +902,7 @@ impl App {
                 let was = std::mem::replace(&mut self.st.now, util::local_now());
                 let was_day = was.div_euclid(86_400);
                 self.remind(was);
+                self.by_time();
                 self.dirty |= topic::CLOCK | topic::AGENDA;
                 if self.st.now.div_euclid(86_400) != was_day {
                     self.dirty |= topic::GITHUB;
@@ -2841,6 +2845,7 @@ impl App {
                 for (f, t) in [(Field::Name, &c.general.name), (Field::Words, &c.pill.words), (Field::Engine, &c.search.own), (Field::Github, &c.feeds.github)] {
                     self.st.drafts.insert(f, TextBox::new(t));
                 }
+                self.write_times();
                 self.st.autostart = crate::install::autostart();
                 self.st.claude_ready = crate::install::claude_ready();
             }
@@ -3567,6 +3572,11 @@ impl App {
             self.st.notes_denied = false;
         }
         self.banners();
+        let times = |c: &Config| (c.quick.by_time, c.quick.light_from, c.quick.dark_from);
+        if (times(&was), was.general.clock) != (times(&now), now.general.clock) {
+            self.write_times();
+            self.by_time();
+        }
         if was.bar.badges != now.bar.badges {
             if let Some(old) = self.to.badges.take() {
                 let _ = old.send(notify::Cmd::Stop);
