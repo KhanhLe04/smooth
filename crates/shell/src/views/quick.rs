@@ -151,7 +151,6 @@ pub fn tile(t: Tile) -> (char, &'static str) {
         Tile::Screenshot => (g::PICTURE, tr("Screenshot")),
         Tile::ColourPicker => (g::PICKER, tr("Colour picker")),
         Tile::NightLight => (g::NIGHT, tr("Night light")),
-        Tile::DarkMode => (g::CONTRAST, tr("Dark mode")),
         Tile::Airplane => (g::AIRPLANE, tr("Airplane mode")),
         Tile::Hotspot => (g::HOTSPOT, tr("Hotspot")),
         Tile::BatterySaver => (g::LEAF, tr("Battery saver")),
@@ -170,7 +169,6 @@ fn page(t: Tile) -> Act {
         Tile::Power => "ms-settings:powersleep",
         Tile::Vpn => vpn::PAGE,
         Tile::NightLight => "ms-settings:nightlight",
-        Tile::DarkMode => "ms-settings:personalization-colors",
         Tile::Airplane => "ms-settings:network-airplanemode",
         Tile::Hotspot => smooth_platform::hotspot::PAGE,
         Tile::BatterySaver => "ms-settings:batterysaver",
@@ -416,7 +414,6 @@ fn small_tile(ui: &mut Ui, r: Rect, t: Tile) {
         Tile::Screenshot => (None, Act::Url("ms-screenclip:".into())),
         Tile::ColourPicker => (None, Act::ColorPicker),
         Tile::NightLight => (st.night, st.night.map_or(page(t), |on| Act::Night(!on))),
-        Tile::DarkMode => (Some(st.all_dark), Act::AllDark(!st.all_dark)),
         Tile::Airplane => (st.net.airplane, st.net.airplane.map_or(page(t), |on| Act::Airplane(!on))),
         Tile::Hotspot => (st.net.hotspot, st.net.hotspot.map_or(page(t), |on| Act::Hotspot(!on))),
         // Windows lets nobody else switch it.

@@ -63,7 +63,6 @@ pub mod g {
     pub const HOTSPOT: char = '\u{E88A}';
     pub const VPN: char = '\u{E705}';
     pub const AIRPLANE: char = '\u{E709}';
-    pub const CONTRAST: char = '\u{E793}';
     pub const SLIDERS: char = '\u{E9E9}';
     pub const HEADPHONES: char = '\u{E7F6}';
     pub const SPEAKER: char = '\u{E7F5}';

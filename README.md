@@ -74,7 +74,7 @@ under *Notifications*.
 
 **Quick settings** hold Wi-Fi, Bluetooth with the batteries of your devices, which a click connects or lets go, sound output, a volume for every app, brightness
 (external monitors too), power mode, dark or light for Windows and Smooth together or for Smooth alone, also by itself at times you choose, colour picker, night light, and the icons other programs keep in the notification area.
-The tiles can be chosen and put in order under *Settings → Quick settings*, where more of them wait: dark mode of Windows alone, airplane mode,
+The tiles can be chosen and put in order under *Settings → Quick settings*, where more of them wait: airplane mode,
 hotspot, VPN, battery saver, muting the microphones, and what a second screen shows, as with <kbd>Win</kbd>+<kbd>P</kbd>.
 While a USB stick, a card or an external disk is plugged in, it has a line there to open or eject it.
 

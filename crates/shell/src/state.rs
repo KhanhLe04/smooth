@@ -349,8 +349,6 @@ pub enum Act {
     /// Connect a VPN, or let it go.
     Vpn(String, bool),
     Night(bool),
-    /// Windows and the apps, not our own theme.
-    AllDark(bool),
     /// What the theme tile switches.
     Dark(bool),
     /// Connect a paired device, or let it go.
@@ -676,8 +674,6 @@ pub struct State {
     pub can_hibernate: bool,
     pub screens: Vec<os::power::Screen>,
     pub mode: Option<os::power::Mode>,
-    /// Whether Windows and the apps are dark.
-    pub all_dark: bool,
     /// Whether night light is on, if we can tell.
     pub night: Option<bool>,
     pub plans: Vec<os::power::Plan>,
@@ -899,7 +895,6 @@ impl State {
             can_hibernate: false,
             screens: vec![],
             mode: None,
-            all_dark: false,
             night: None,
             plans: vec![],
             drives: vec![],

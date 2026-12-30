@@ -544,7 +544,6 @@ impl App {
                 self.later(Tick::Night, 150);
                 self.dirty |= topic::POWER;
             }
-            Act::AllDark(on) => self.darken_windows(on),
             Act::Dark(on) => self.darken(on),
             Act::Bluetooth(on) => {
                 self.st.net.bluetooth = Some(on);
@@ -1087,16 +1086,11 @@ impl App {
             Field::Name | Field::Words | Field::Engine | Field::Github | Field::LightFrom | Field::DarkFrom => self.set_field(None),
         }
     }
-    fn darken_windows(&mut self, dark: bool) {
-        self.st.all_dark = dark;
-        util::thread("dark mode", move || util::set_all_dark(dark));
-        self.dirty |= topic::POWER;
-    }
     fn darken(&mut self, dark: bool) {
         let mut windows = false;
         self.set(|c| windows = c.darken(dark));
         if windows && !self.run.hands_off {
-            self.darken_windows(dark);
+            util::thread("dark mode", move || util::set_all_dark(dark));
         }
     }
     /// Make it dark or light when its time has come. Whoever switches by hand keeps that until the next time.
