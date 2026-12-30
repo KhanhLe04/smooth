@@ -1,5 +1,5 @@
 //! Connecting Bluetooth headphones and speakers. Windows has no call for it: its own list asks the driver of the sound
-//! device to do it, and so does this. Whatever makes no sound connects by itself when it is switched on.
+//! device to do it, and so does this. What makes no sound is asked in `link`.
 use crate::util::take;
 use windows::core::*;
 use windows::Win32::Devices::Properties::DEVPKEY_Device_ContainerId;

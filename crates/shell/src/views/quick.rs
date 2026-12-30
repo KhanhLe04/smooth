@@ -602,12 +602,22 @@ fn wifi(ui: &mut Ui, mut a: Rect) {
     }
 }
 
-/// What a click on a paired device does. Only headphones and speakers can be asked, and one that was asked is left alone
-/// until it has answered. Windows knows more about the others.
+/// Whether a paired device can be asked to connect or to let go.
+fn askable(d: &Bluetooth) -> bool {
+    d.audio || d.address.is_some()
+}
+
+/// Whether the button for that is under it: once it was clicked, and until it is asked.
+fn unfolded(st: &State, d: &Bluetooth) -> bool {
+    askable(d) && st.device_open == Some(d.container) && st.net.asked(d).is_none_or(|a| a.failed)
+}
+
+/// What a click on a paired device does. One that was asked is left alone until it has answered. Those that
+/// only know low energy cannot be asked, and lead to their page in Windows.
 fn device(st: &State, d: &Bluetooth) -> Option<Act> {
     match st.net.asked(d) {
         Some(a) if !a.failed => None,
-        _ if d.audio => Some(Act::Device(d.container, !d.connected)),
+        _ if askable(d) => Some(Act::Paired(d.container)),
         _ => Some(Act::Url(DEVICES.into())),
     }
 }
@@ -653,7 +663,8 @@ fn bluetooth(ui: &mut Ui, mut a: Rect) {
     } else if st.net.devices.is_empty() {
         ui.empty(a, g::BLUETOOTH, tr("No paired devices"), "");
     } else {
-        ui.out.body = Some((a, st.net.devices.len() as f32 * 48.0));
+        let more = st.net.devices.iter().filter(|d| unfolded(st, d)).count();
+        ui.out.body = Some((a, st.net.devices.len() as f32 * 48.0 + more as f32 * 46.0));
     }
 }
 
@@ -794,6 +805,11 @@ pub fn body(ui: &mut Ui, q: Quick) {
                     None => (if d.connected { tr("Connected") } else { tr("Paired") }, c.dim),
                 };
                 line(ui, r, (Tile::Bluetooth, device_glyph(d.kind)), &d.name, (sub, col), d.connected, d.battery, device(st, d));
+                if unfolded(st, d) {
+                    let f = a.cut_top(46.0).inset(0.0, 4.0);
+                    let (label, kind) = if d.connected { (tr("Disconnect"), Kind::Normal) } else { (tr("Connect"), Kind::Primary) };
+                    ui.button(f, None, label, kind, Act::Device(d.container, !d.connected));
+                }
             }
         }
         Quick::Vpn => {
@@ -852,13 +868,14 @@ fn line(ui: &mut Ui, r: Rect, (t, glyph): (Tile, char), name: &str, (sub, col): 
     ui.p.icon(glyph, q.cut_left(20.0), 15.0, if on { c.accent } else { c.dim });
     q.cut_left(12.0);
     match &act {
-        Some(Act::Device(_, connect) | Act::Vpn(_, connect)) => {
+        Some(Act::Vpn(_, connect)) => {
             let label = if *connect { tr("Connect") } else { tr("Disconnect") };
             let b = q.cut_right(ui.p.measure(label, 12.0, 600) + 22.0);
             let b = b.center(b.w, 28.0);
             ui.plate(b, 10.0, c.track);
             ui.center(label, b, 12.0, 600, c.text);
         }
+        Some(Act::Paired(d)) => ui.p.icon(if ui.st.device_open == Some(*d) { g::UP } else { g::DOWN }, q.cut_right(12.0), 11.0, c.faint),
         Some(_) => ui.p.icon(g::RIGHT, q.cut_right(12.0), 11.0, c.faint),
         None => {}
     }
@@ -921,14 +938,34 @@ mod tests {
         let look = smooth_platform::util::SystemLook { dark: true, transparency: true, animations: true, h24: true, language: "en", accent: None };
         let mut st = State::new(Default::default(), look);
         let (phones, mouse) = (Bluetooth { container: 1, audio: true, ..Default::default() }, Bluetooth { container: 2, ..Default::default() });
-        assert!(matches!(device(&st, &phones), Some(Act::Device(1, true))));
-        assert!(matches!(device(&st, &Bluetooth { connected: true, ..phones.clone() }), Some(Act::Device(_, false))));
+        assert!(matches!(device(&st, &phones), Some(Act::Paired(1))));
         assert!(matches!(device(&st, &mouse), Some(Act::Url(u)) if u == DEVICES));
+        let pad = Bluetooth { container: 3, address: Some(7), connected: true, ..Default::default() };
+        assert!(matches!(device(&st, &pad), Some(Act::Paired(3))));
+        assert!(!unfolded(&st, &phones));
+        st.device_open = Some(1);
+        assert!(unfolded(&st, &phones) && !unfolded(&st, &pad));
         let asked = |failed| vec![smooth_platform::net::Asked { device: 1, connect: true, failed }];
         st.net.asked = asked(false);
         assert!(device(&st, &phones).is_none() && device(&st, &mouse).is_some());
+        assert!(!unfolded(&st, &phones), "it was asked already");
         st.net.asked = asked(true);
-        assert!(matches!(device(&st, &phones), Some(Act::Device(_, true))));
+        assert!(matches!(device(&st, &phones), Some(Act::Paired(1))) && unfolded(&st, &phones));
+    }
+    #[test]
+    fn a_device_shows_its_button_only_after_a_click() {
+        use crate::ui::tests::{screen, state, Easel};
+        let mut st = state();
+        st.net.bluetooth = Some(true);
+        st.net.devices = vec![Bluetooth { name: "Pad".into(), container: 1, address: Some(7), connected: true, ..Default::default() }];
+        let (easel, ctx) = (Easel::new(), screen(1080.0));
+        for (open, height) in [(None, 48.0), (Some(1), 94.0)] {
+            st.device_open = open;
+            let whole = easel.draw(&st, ctx, size(&st, ctx, Quick::Bluetooth), |ui| draw(ui, Quick::Bluetooth)).body.unwrap().1;
+            assert_eq!(whole, height);
+            let list = easel.draw(&st, ctx, (300.0, whole), |ui| body(ui, Quick::Bluetooth));
+            assert_eq!(list.spots.iter().any(|s| matches!(s.act, Act::Device(1, false))), open.is_some());
+        }
     }
     #[test]
     fn mixer_keeps_volume_and_tray_in_place() {
