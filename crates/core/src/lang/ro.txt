@@ -522,6 +522,7 @@ Ejecting… = Se scoate…
 Safe to remove = Poate fi deconectat în siguranță
 Could not be ejected = Nu a putut fi scos
 Something on {} may still be open = Ceva de pe {} poate fi încă deschis
+What the theme tile switches = Ce comută dala temei
 Sticks and disks to eject = Stickuri și discuri de scos
 A line for each one, only while it is plugged in = Un rând pentru fiecare, doar cât este conectat
 Middle-click to close an app = Clic din mijloc pentru a închide o aplicație

@@ -526,6 +526,7 @@ Ejecting… = Vysúva sa…
 Safe to remove = Možno bezpečne odpojiť
 Could not be ejected = Nepodarilo sa vysunúť
 Something on {} may still be open = Na {} môže byť ešte niečo otvorené
+What the theme tile switches = Čo prepína dlaždica motívu
 Sticks and disks to eject = USB kľúče a disky na vysunutie
 A line for each one, only while it is plugged in = Riadok pre každý, len kým je pripojený
 Middle-click to close an app = Zavrieť aplikáciu stredným tlačidlom

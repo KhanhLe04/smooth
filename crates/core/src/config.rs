@@ -149,6 +149,10 @@ impl Theme {
     }
 }
 choice!(
+    /// What the theme tile of quick settings turns dark or light: Windows and the apps along with Smooth, or Smooth alone.
+    ThemeTile { Both, Smooth }
+);
+choice!(
     /// Whether things move: as Windows is told to, in any case, or not at all.
     Animations { Windows, On, Off }
 );
@@ -928,6 +932,7 @@ pub struct QuickCfg {
     pub chime: bool,
     /// What can be pulled out, while there is something.
     pub drives: bool,
+    pub theme_tile: ThemeTile,
 }
 
 impl QuickCfg {
@@ -1206,6 +1211,7 @@ impl Default for QuickCfg {
             all_screens: false,
             chime: false,
             drives: true,
+            theme_tile: ThemeTile::Both,
         }
     }
 }

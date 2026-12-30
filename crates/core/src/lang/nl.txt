@@ -525,6 +525,7 @@ Ejecting… = Wordt uitgeworpen…
 Safe to remove = Kan veilig worden verwijderd
 Could not be ejected = Kan niet worden uitgeworpen
 Something on {} may still be open = Er staat misschien nog iets open op {}
+What the theme tile switches = Wat de themategel omschakelt
 Sticks and disks to eject = USB-sticks en schijven om uit te werpen
 A line for each one, only while it is plugged in = Eén regel per stuk, alleen zolang het is aangesloten
 Middle-click to close an app = Middelklik om een app te sluiten

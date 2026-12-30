@@ -524,6 +524,7 @@ Ejecting… = Matar ut…
 Safe to remove = Säkert att ta bort
 Could not be ejected = Det gick inte att mata ut
 Something on {} may still be open = Något på {} kan fortfarande vara öppet
+What the theme tile switches = Vad temapanelen växlar
 Sticks and disks to eject = USB-minnen och diskar att mata ut
 A line for each one, only while it is plugged in = En rad för varje, bara så länge den är ansluten
 Middle-click to close an app = Mittenklicka för att stänga en app

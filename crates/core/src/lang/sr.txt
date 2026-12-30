@@ -527,6 +527,7 @@ Ejecting… = Izbacivanje…
 Safe to remove = Može bezbedno da se ukloni
 Could not be ejected = Izbacivanje nije uspelo
 Something on {} may still be open = Nešto na {} je možda još otvoreno
+What the theme tile switches = Šta menja pločica teme
 Sticks and disks to eject = USB memorije i diskovi za izbacivanje
 A line for each one, only while it is plugged in = Po jedan red za svaki, samo dok je priključen
 Middle-click to close an app = Srednji klik zatvara aplikaciju

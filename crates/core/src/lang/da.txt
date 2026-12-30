@@ -524,6 +524,7 @@ Ejecting… = Skubber ud…
 Safe to remove = Kan fjernes sikkert
 Could not be ejected = Kunne ikke skubbes ud
 Something on {} may still be open = Noget på {} er måske stadig åbent
+What the theme tile switches = Hvad temafeltet skifter
 Sticks and disks to eject = USB-nøgler og diske, der kan skubbes ud
 A line for each one, only while it is plugged in = En række til hver, kun mens den er tilsluttet
 Middle-click to close an app = Midterklik for at lukke en app

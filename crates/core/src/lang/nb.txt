@@ -525,6 +525,7 @@ Ejecting… = Løser ut…
 Safe to remove = Kan trygt fjernes
 Could not be ejected = Kunne ikke løses ut
 Something on {} may still be open = Noe på {} kan fortsatt være åpent
+What the theme tile switches = Hva temaflisen bytter
 Sticks and disks to eject = Minnepinner og disker som kan løses ut
 A line for each one, only while it is plugged in = En rad for hver, bare mens den er koblet til
 Middle-click to close an app = Midtklikk for å lukke en app

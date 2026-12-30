@@ -522,6 +522,7 @@ Ejecting… = Kiadás folyamatban…
 Safe to remove = Biztonságosan eltávolítható
 Could not be ejected = Nem sikerült kiadni
 Something on {} may still be open = Lehet, hogy valami még meg van nyitva itt: {}
+What the theme tile switches = Mit vált a téma csempéje
 Sticks and disks to eject = Kiadható pendrive-ok és lemezek
 A line for each one, only while it is plugged in = Mindegyiknek egy sor, csak amíg csatlakoztatva van
 Middle-click to close an app = Alkalmazás bezárása középső kattintással

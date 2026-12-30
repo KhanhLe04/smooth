@@ -523,6 +523,7 @@ Ejecting… = ইজেক্ট হচ্ছে…
 Safe to remove = নিরাপদে খুলে নেওয়া যাবে
 Could not be ejected = ইজেক্ট করা যায়নি
 Something on {} may still be open = {}-এ হয়তো এখনো কিছু খোলা আছে
+What the theme tile switches = থিম টাইল যা বদলায়
 Sticks and disks to eject = ইজেক্ট করার পেনড্রাইভ ও ডিস্ক
 A line for each one, only while it is plugged in = প্রতিটির জন্য একটি লাইন, শুধু লাগানো থাকলে
 Middle-click to close an app = মাঝের ক্লিকে অ্যাপ বন্ধ করো

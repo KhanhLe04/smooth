@@ -525,6 +525,7 @@ Ejecting… = Шығарылуда…
 Safe to remove = Қауіпсіз ажыратуға болады
 Could not be ejected = Шығару мүмкін болмады
 Something on {} may still be open = {} дискісінде әлі бірдеңе ашық болуы мүмкін
+What the theme tile switches = Тақырып тақтайшасы нені ауыстырады
 Sticks and disks to eject = Шығаруға болатын флешкалар мен дискілер
 A line for each one, only while it is plugged in = Әрқайсысына бір жол, тек қосулы тұрғанда
 Middle-click to close an app = Ортаңғы түймемен жабу

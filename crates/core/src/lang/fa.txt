@@ -530,6 +530,7 @@ Ejecting… = در حال خارج کردن…
 Safe to remove = می‌توانید آن را جدا کنید
 Could not be ejected = خارج کردن ممکن نشد
 Something on {} may still be open = شاید چیزی روی {} هنوز باز باشد
+What the theme tile switches = آنچه کاشی پوسته تغییر می‌دهد
 Sticks and disks to eject = فلش‌ها و دیسک‌های جداشدنی
 A line for each one, only while it is plugged in = یک سطر برای هر کدام، فقط تا وقتی متصل است
 Middle-click to close an app = بستن برنامه با کلیک وسط

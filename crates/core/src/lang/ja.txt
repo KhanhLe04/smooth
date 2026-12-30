@@ -524,6 +524,7 @@ Ejecting… = 取り出し中…
 Safe to remove = 安全に取り外せます
 Could not be ejected = 取り出せませんでした
 Something on {} may still be open = {} のファイルがまだ開かれている可能性があります
+What the theme tile switches = テーマのタイルで切り替える対象
 Sticks and disks to eject = 取り外せる USB メモリとディスク
 A line for each one, only while it is plugged in = 接続されている間だけ、1 台につき 1 行表示します
 Middle-click to close an app = 中クリックでアプリを閉じる
