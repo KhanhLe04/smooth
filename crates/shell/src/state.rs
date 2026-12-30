@@ -348,6 +348,8 @@ pub enum Act {
     Night(bool),
     /// Windows and the apps, not our own theme.
     AllDark(bool),
+    /// Windows, the apps and our own theme.
+    Dark(bool),
     /// Connect a paired device, or let it go.
     Device(u128, bool),
     /// Shows what a paired device can be asked, or hides it.
