@@ -1,7 +1,7 @@
 //! "Dentist tomorrow 3pm" / "Dentysta jutro 15:30" → a title, a day and maybe a time. The words come from the files of the
 //! languages, see `Words`.
 use crate::date::Date;
-use crate::i18n::{locales, plural, without_accents, words, Locale, Words};
+use crate::i18n::{half_day, locales, plural, without_accents, words, Locale, Words};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
@@ -569,6 +569,21 @@ pub fn timer(text: &str) -> Option<i64> {
         length(&[words(), vec![w]].concat(), long)
     })
 }
+/// A time on its own, such as `7`, `7:30`, `19.30` or `7:30 PM` → minutes after midnight.
+pub fn time(text: &str) -> Option<i64> {
+    time_in(&words(), [false, true].map(half_day), text)
+}
+/// `halves`: how the clock writes a time in the morning and one in the afternoon.
+fn time_in(say: Say, halves: [&str; 2], text: &str) -> Option<i64> {
+    let plain = |s: &str| narrow(s).to_lowercase().split_whitespace().collect::<String>();
+    let text = plain(text);
+    let written = halves.iter().zip([false, true]).find_map(|(half, pm)| {
+        let half = plain(half);
+        let (front, back) = half.split_once("{}")?;
+        Some(Time { pm: Some(pm), ..Time::read(say, text.strip_prefix(front)?.strip_suffix(back)?)? })
+    });
+    written.or_else(|| Time::read(say, &text))?.minutes()
+}
 /// `25`, `10m`, `1h 30`, `1h 30m 15s`, `90s`, `1:30`, `1:30:00` → seconds.
 pub fn duration(text: &str) -> Option<i64> {
     length(&words(), &narrow(text))
@@ -653,6 +668,21 @@ mod tests {
     }
     fn some() -> Vec<&'static Words> {
         say(&["en", "pl", "ru"])
+    }
+    #[test]
+    fn a_time_on_its_own_is_read_the_way_it_is_written() {
+        let t = |s| time_in(&some(), ["{} AM", "{} PM"], s);
+        assert_eq!([t("7"), t(" 07:30 "), t("19.30"), t("7:30 PM"), t("12 am")], [Some(420), Some(450), Some(1170), Some(1170), Some(0)]);
+        assert_eq!([t(""), t("24:00"), t("7:60"), t("soon"), t("7 8")], [None, None, None, None, None]);
+        for l in locales() {
+            let say = [&some()[..], &[l.words()]].concat();
+            for m in [0, 5, 420, 720, 1140, 1439] {
+                for half in [false, true] {
+                    let shown = if half { l.half_day(m >= 720).replace("{}", &format!("{}:{:02}", (m / 60 + 11) % 12 + 1, m % 60)) } else { format!("{}:{:02}", m / 60, m % 60) };
+                    assert_eq!(time_in(&say, [false, true].map(|pm| l.half_day(pm)), &shown), Some(m), "{} {shown}", l.name());
+                }
+            }
+        }
     }
     #[test]
     fn understands() {

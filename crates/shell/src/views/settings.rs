@@ -446,7 +446,7 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "home.remind_minutes",
             "home.ring",
         ],
-        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives"],
+        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives", "quick.theme_tile", "quick.by_time", "quick.light_from", "quick.dark_from"],
         Page::Search => &[
             "search.engine",
             "search.files",
@@ -1012,6 +1012,15 @@ fn quick(l: &mut List) {
             tile(l, *t, None);
         }
     }
+    let q = &st.cfg.quick;
+    if q.by_time || q.tiles.contains(&Tile::Theme) {
+        l.pick(tr("What the theme tile switches"), "", picks!(q.theme_tile, quick.theme_tile; "Smooth + Windows" => ThemeTile::Both, "Smooth" => ThemeTile::Smooth));
+    }
+    l.toggle(tr("Dark and light by the time of day"), tr("Switches the same as the theme tile"), q.by_time, |c| c.quick.by_time ^= true);
+    if q.by_time {
+        l.field(tr("Light from"), "", Field::LightFrom, &st.clock(q.light_from));
+        l.field(tr("Dark from"), "", Field::DarkFrom, &st.clock(q.dark_from));
+    }
     l.toggle(tr("Sticks and disks to eject"), tr("A line for each one, only while it is plugged in"), st.cfg.quick.drives, |c| c.quick.drives ^= true);
     l.section(tr("Sliders"));
     l.toggle(tr("Show percentages"), "", st.cfg.quick.percent, |c| c.quick.percent ^= true);
@@ -1022,8 +1031,7 @@ fn quick(l: &mut List) {
 /// `places`: whether there is another one before and after it, if it is shown.
 fn tile(l: &mut List, t: Tile, places: Option<(bool, bool)>) {
     let name = super::quick::tile(t).1;
-    let detail = if t == Tile::DarkMode { tr("Of Windows and the apps") } else { "" };
-    let Some(r) = l.card(name, detail, 120.0) else { return };
+    let Some(r) = l.card(name, "", 120.0) else { return };
     l.ui.toggle(r, ROW_PAD, ROW_RADIUS, places.is_some(), name, Act::Set(Rc::new(move |c| c.quick.toggle(t))));
     let Some((before, after)) = places else { return };
     let mut a = rect(r.right() - ROW_PAD - 122.0, r.cy() - 16.0, 68.0, 32.0);

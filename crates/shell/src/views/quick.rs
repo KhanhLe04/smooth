@@ -2,7 +2,7 @@
 use super::bar::{battery_color, battery_glyph, device_color, device_glyph, net_glyph, percent, volume_glyph};
 use crate::state::*;
 use crate::ui::*;
-use smooth_core::config::{Theme, Tile};
+use smooth_core::config::Tile;
 use smooth_core::i18n::{pair, tr};
 use smooth_core::{rect, Rect};
 use smooth_platform::drives::Drive;
@@ -151,7 +151,6 @@ pub fn tile(t: Tile) -> (char, &'static str) {
         Tile::Screenshot => (g::PICTURE, tr("Screenshot")),
         Tile::ColourPicker => (g::PICKER, tr("Colour picker")),
         Tile::NightLight => (g::NIGHT, tr("Night light")),
-        Tile::DarkMode => (g::CONTRAST, tr("Dark mode")),
         Tile::Airplane => (g::AIRPLANE, tr("Airplane mode")),
         Tile::Hotspot => (g::HOTSPOT, tr("Hotspot")),
         Tile::BatterySaver => (g::LEAF, tr("Battery saver")),
@@ -170,7 +169,6 @@ fn page(t: Tile) -> Act {
         Tile::Power => "ms-settings:powersleep",
         Tile::Vpn => vpn::PAGE,
         Tile::NightLight => "ms-settings:nightlight",
-        Tile::DarkMode => "ms-settings:personalization-colors",
         Tile::Airplane => "ms-settings:network-airplanemode",
         Tile::Hotspot => smooth_platform::hotspot::PAGE,
         Tile::BatterySaver => "ms-settings:batterysaver",
@@ -411,12 +409,11 @@ fn small_tile(ui: &mut Ui, r: Rect, t: Tile) {
         }
         Tile::Theme => {
             name = if dark { tr("Dark") } else { tr("Light") };
-            (Some(dark), Act::Set(Rc::new(move |c| c.look.theme = if dark { Theme::Light } else { Theme::Dark })))
+            (Some(dark), Act::Dark(!dark))
         }
         Tile::Screenshot => (None, Act::Url("ms-screenclip:".into())),
         Tile::ColourPicker => (None, Act::ColorPicker),
         Tile::NightLight => (st.night, st.night.map_or(page(t), |on| Act::Night(!on))),
-        Tile::DarkMode => (Some(st.all_dark), Act::AllDark(!st.all_dark)),
         Tile::Airplane => (st.net.airplane, st.net.airplane.map_or(page(t), |on| Act::Airplane(!on))),
         Tile::Hotspot => (st.net.hotspot, st.net.hotspot.map_or(page(t), |on| Act::Hotspot(!on))),
         // Windows lets nobody else switch it.
@@ -991,6 +988,16 @@ mod tests {
         assert!(matches!(spot.role, Role::Button));
         assert!(matches!(&spot.act, Act::Url(path) if path == &smooth_platform::util::system("DisplaySwitch.exe")));
         assert!(matches!(&spot.alt, Act::Url(url) if url == "ms-settings:display"));
+    }
+    #[test]
+    fn the_theme_tile_asks_for_the_other_side() {
+        use crate::ui::tests::{screen, state, Easel};
+        let mut st = state();
+        st.cfg.quick.tiles = vec![Tile::Theme];
+        let ctx = screen(1080.0);
+        let out = Easel::new().draw(&st, ctx, size(&st, ctx, Quick::Main), |ui| draw(ui, Quick::Main));
+        let dark = out.spots.iter().any(|s| s.label == tr("Dark"));
+        assert!(out.spots.iter().any(|s| matches!(s.act, Act::Dark(on) if on != dark)));
     }
     #[test]
     fn every_tile_that_was_chosen_is_there_and_answers() {
