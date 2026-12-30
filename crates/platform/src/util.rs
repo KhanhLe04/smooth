@@ -267,10 +267,6 @@ pub fn typed_languages() -> Vec<String> {
 }
 const PERSONALIZE: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
-/// Whether Windows and the apps are dark, and not only one of them.
-pub fn all_dark() -> bool {
-    ["SystemUsesLightTheme", "AppsUseLightTheme"].iter().all(|v| reg_u32(HKEY_CURRENT_USER, PERSONALIZE, v) == Some(0))
-}
 /// Make Windows and the apps dark or light, and tell them. That waits for each of them, so it needs a thread.
 pub fn set_all_dark(dark: bool) {
     let all = ["SystemUsesLightTheme", "AppsUseLightTheme"];

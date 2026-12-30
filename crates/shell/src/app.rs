@@ -1229,10 +1229,6 @@ impl App {
                 if what == 0x2F && !self.run.trial {
                     self.later(Tick::Rooms, 200);
                 }
-                let dark = util::all_dark();
-                if std::mem::replace(&mut self.st.all_dark, dark) != dark {
-                    self.dirty |= topic::POWER;
-                }
                 let (look, contrast) = (util::system_look(), util::contrast());
                 if (look, contrast) != (self.st.look, self.st.contrast) {
                     (self.st.look, self.st.contrast) = (look, contrast);
@@ -2815,7 +2811,6 @@ impl App {
                     }
                     Quick::Main => {
                         self.look_for_drives();
-                        self.st.all_dark = util::all_dark();
                         // Until it is written down, our own change is the newer one.
                         if !self.waiting(Tick::Night) {
                             self.st.night = os::night::get();

@@ -282,11 +282,12 @@ pub enum Tile {
     Vpn,
     Quiet,
     Focus,
+    /// Up to 0.7 there was another one for the dark mode of Windows.
+    #[serde(alias = "dark-mode")]
     Theme,
     Screenshot,
     ColourPicker,
     NightLight,
-    DarkMode,
     Airplane,
     Hotspot,
     BatterySaver,
@@ -309,7 +310,6 @@ impl Tile {
         Tile::Screenshot,
         Tile::ColourPicker,
         Tile::NightLight,
-        Tile::DarkMode,
         Tile::Airplane,
         Tile::Hotspot,
         Tile::BatterySaver,
@@ -1583,6 +1583,10 @@ mod tests {
         use Tile::*;
         let c = Config::parse("[quick]\ntiles = [\"sound\", \"teleport\", \"night-light\", 7, \"sound\"]");
         assert_eq!(c.quick.tiles, [Sound, NightLight]);
+        // The tile for the dark mode of Windows is gone. Those who had it have the one that took over from it, and only once.
+        for old in ["[\"dark-mode\", \"sound\"]", "[\"theme\", \"dark-mode\", \"sound\"]"] {
+            assert_eq!(Config::parse(&format!("[quick]\ntiles = {old}")).quick.tiles, [Theme, Sound]);
+        }
         assert_eq!(Config::parse("[quick]\ntiles = []").quick.tiles, []);
         assert_eq!(Config::parse("[quick]\ntiles = 3").quick, QuickCfg::default());
         assert_eq!(Config::parse(&toml::to_string_pretty(&c).unwrap()), c);
