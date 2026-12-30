@@ -522,6 +522,7 @@ Ejecting… = Извлечение…
 Safe to remove = Можно безопасно извлечь
 Could not be ejected = Не удалось извлечь
 Something on {} may still be open = Возможно, на {} ещё что-то открыто
+What the theme tile switches = Что переключает плитка темы
 Sticks and disks to eject = Флешки и диски для извлечения
 A line for each one, only while it is plugged in = По строке на каждый, только пока он подключён
 Middle-click to close an app = Закрывать средней кнопкой мыши

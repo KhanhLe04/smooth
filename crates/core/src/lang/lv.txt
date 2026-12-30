@@ -526,6 +526,7 @@ Ejecting… = Izstumj…
 Safe to remove = Var droši atvienot
 Could not be ejected = Neizdevās izstumt
 Something on {} may still be open = Diskā {} vēl var būt kaut kas atvērts
+What the theme tile switches = Ko pārslēdz motīva flīze
 Sticks and disks to eject = Izstumjamās zibatmiņas un diski
 A line for each one, only while it is plugged in = Rinda katram, tikai kamēr tas ir pieslēgts
 Middle-click to close an app = Aizvērt lietotni ar vidējo klikšķi

@@ -525,6 +525,7 @@ Ejecting… = Ejetando…
 Safe to remove = Pode ser removido com segurança
 Could not be ejected = Não foi possível ejetar
 Something on {} may still be open = Algo em {} ainda pode estar aberto
+What the theme tile switches = O que o bloco do tema altera
 Sticks and disks to eject = Pendrives e discos para ejetar
 A line for each one, only while it is plugged in = Uma linha para cada, só enquanto estiver conectado
 Middle-click to close an app = Fechar aplicativo com o botão do meio

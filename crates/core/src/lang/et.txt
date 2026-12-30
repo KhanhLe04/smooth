@@ -524,6 +524,7 @@ Ejecting… = Väljutamine…
 Safe to remove = Võib ohutult eemaldada
 Could not be ejected = Väljutamine ebaõnnestus
 Something on {} may still be open = Midagi võib kettal {} veel avatud olla
+What the theme tile switches = Mida kujunduse paan lülitab
 Sticks and disks to eject = Väljutatavad mälupulgad ja kettad
 A line for each one, only while it is plugged in = Rida iga seadme kohta, ainult siis, kui see on ühendatud
 Middle-click to close an app = Sule rakendus keskklõpsuga

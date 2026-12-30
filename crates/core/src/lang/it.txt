@@ -520,6 +520,7 @@ Ejecting… = Espulsione…
 Safe to remove = Si può rimuovere in sicurezza
 Could not be ejected = Impossibile espellere
 Something on {} may still be open = Qualcosa su {} potrebbe essere ancora aperto
+What the theme tile switches = Cosa cambia il riquadro del tema
 Sticks and disks to eject = Chiavette e dischi da espellere
 A line for each one, only while it is plugged in = Una riga per ciascuno, solo mentre è collegato
 Middle-click to close an app = Clic centrale per chiudere un'app

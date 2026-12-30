@@ -521,6 +521,7 @@ Ejecting… = Wird ausgeworfen …
 Safe to remove = Kann entfernt werden
 Could not be ejected = Auswerfen nicht möglich
 Something on {} may still be open = Auf {} ist vielleicht noch etwas geöffnet
+What the theme tile switches = Was die Design-Kachel umschaltet
 Sticks and disks to eject = USB-Sticks und Laufwerke zum Auswerfen
 A line for each one, only while it is plugged in = Eine Zeile für jedes, nur solange es angeschlossen ist
 Middle-click to close an app = App mit Mittelklick schließen

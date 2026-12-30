@@ -520,6 +520,7 @@ Ejecting… = इजेक्ट हो रहा है…
 Safe to remove = अब सुरक्षित रूप से निकाल सकते हैं
 Could not be ejected = इजेक्ट नहीं हो सका
 Something on {} may still be open = {} पर शायद अब भी कुछ खुला है
+What the theme tile switches = थीम टाइल क्या बदलती है
 Sticks and disks to eject = इजेक्ट की जा सकने वाली पेन ड्राइव और डिस्क
 A line for each one, only while it is plugged in = हर एक के लिए एक पंक्ति, सिर्फ़ लगे रहने तक
 Middle-click to close an app = ऐप बंद करने के लिए मिडिल-क्लिक

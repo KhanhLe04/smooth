@@ -523,6 +523,7 @@ Ejecting… = Mengeluarkan…
 Safe to remove = Aman untuk dicabut
 Could not be ejected = Tidak dapat dikeluarkan
 Something on {} may still be open = Mungkin masih ada yang terbuka di {}
+What the theme tile switches = Yang diubah petak tema
 Sticks and disks to eject = Flash disk dan disk yang dapat dikeluarkan
 A line for each one, only while it is plugged in = Satu baris untuk masing-masing, hanya selama terpasang
 Middle-click to close an app = Klik tengah untuk menutup aplikasi

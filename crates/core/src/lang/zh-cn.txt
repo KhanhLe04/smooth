@@ -524,6 +524,7 @@ Ejecting… = 正在弹出…
 Safe to remove = 可以安全移除
 Could not be ejected = 无法弹出
 Something on {} may still be open = {} 上可能仍有打开的内容
+What the theme tile switches = 主题磁贴切换的对象
 Sticks and disks to eject = 可弹出的 U 盘和磁盘
 A line for each one, only while it is plugged in = 每个设备一行，仅在插入时显示
 Middle-click to close an app = 中键点击关闭应用

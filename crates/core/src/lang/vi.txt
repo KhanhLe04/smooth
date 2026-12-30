@@ -526,6 +526,7 @@ Ejecting… = Đang tháo…
 Safe to remove = Có thể tháo an toàn
 Could not be ejected = Không thể tháo
 Something on {} may still be open = Có thể vẫn còn mục đang mở trên {}
+What the theme tile switches = Ô chủ đề chuyển đổi những gì
 Sticks and disks to eject = USB và ổ đĩa có thể tháo
 A line for each one, only while it is plugged in = Mỗi thiết bị một dòng, chỉ khi đang cắm
 Middle-click to close an app = Nhấp chuột giữa để đóng ứng dụng

@@ -525,6 +525,7 @@ Ejecting… = กำลังนำออก…
 Safe to remove = ถอดออกได้อย่างปลอดภัย
 Could not be ejected = ไม่สามารถนำออกได้
 Something on {} may still be open = อาจยังมีบางอย่างบน {} เปิดอยู่
+What the theme tile switches = สิ่งที่ไทล์ธีมสลับ
 Sticks and disks to eject = แฟลชไดรฟ์และดิสก์ที่นำออกได้
 A line for each one, only while it is plugged in = หนึ่งบรรทัดต่อหนึ่งอุปกรณ์ เฉพาะขณะที่เสียบอยู่
 Middle-click to close an app = คลิกปุ่มกลางของเมาส์เพื่อปิดแอป

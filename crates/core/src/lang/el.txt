@@ -524,6 +524,7 @@ Ejecting… = Γίνεται εξαγωγή…
 Safe to remove = Μπορεί να αφαιρεθεί με ασφάλεια
 Could not be ejected = Η εξαγωγή απέτυχε
 Something on {} may still be open = Κάτι στο {} ίσως είναι ακόμα ανοιχτό
+What the theme tile switches = Τι αλλάζει το πλακίδιο θέματος
 Sticks and disks to eject = Στικάκια USB και δίσκοι για εξαγωγή
 A line for each one, only while it is plugged in = Μία σειρά για το καθένα, μόνο όσο είναι συνδεδεμένο
 Middle-click to close an app = Μεσαίο κλικ για κλείσιμο εφαρμογής

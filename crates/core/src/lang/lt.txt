@@ -526,6 +526,7 @@ Ejecting… = Išstumiama…
 Safe to remove = Galima saugiai atjungti
 Could not be ejected = Nepavyko išstumti
 Something on {} may still be open = Galbūt kas nors iš {} dar atverta
+What the theme tile switches = Ką perjungia temos plytelė
 Sticks and disks to eject = USB atmintinės ir diskai, kuriuos galima išstumti
 A line for each one, only while it is plugged in = Po eilutę kiekvienam, tik kol prijungtas
 Middle-click to close an app = Uždaryti programą viduriniu mygtuku

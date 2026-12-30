@@ -446,7 +446,7 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "home.remind_minutes",
             "home.ring",
         ],
-        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives"],
+        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives", "quick.theme_tile"],
         Page::Search => &[
             "search.engine",
             "search.files",
@@ -1011,6 +1011,9 @@ fn quick(l: &mut List) {
         for t in Tile::ALL.iter().filter(|t| there(t, wide) && !shown.contains(t)) {
             tile(l, *t, None);
         }
+    }
+    if st.cfg.quick.tiles.contains(&Tile::Theme) {
+        l.pick(tr("What the theme tile switches"), "", picks!(st.cfg.quick.theme_tile, quick.theme_tile; "Smooth + Windows" => ThemeTile::Both, "Smooth" => ThemeTile::Smooth));
     }
     l.toggle(tr("Sticks and disks to eject"), tr("A line for each one, only while it is plugged in"), st.cfg.quick.drives, |c| c.quick.drives ^= true);
     l.section(tr("Sliders"));
