@@ -138,6 +138,16 @@ choice!(
     Border { Normal, Clear, Off }
 );
 choice!(Theme { Dark, Light, Auto });
+impl Theme {
+    /// What is set once Windows and Smooth are switched together. One that follows Windows goes on doing so.
+    pub fn switched(self, dark: bool) -> Theme {
+        match self {
+            Theme::Auto => Theme::Auto,
+            _ if dark => Theme::Dark,
+            _ => Theme::Light,
+        }
+    }
+}
 choice!(
     /// Whether things move: as Windows is told to, in any case, or not at all.
     Animations { Windows, On, Off }
@@ -1501,6 +1511,15 @@ mod tests {
         assert_eq!(new, Config { look: Look { tint: Look::default().tint, ..c.look.clone() }, bar: Bar { hide: Bar::default().hide, ..c.bar.clone() }, ..c.clone() });
         assert_eq!(c.reset(&["bar.pins", "bar.none", "none.at_all"]).bar.pins, None);
         assert_eq!((c.bar.zone(Island::Tray), c.reset(&["bar.order"]).bar.zone(Island::Tray)), (None, Some(Zone::Middle)));
+    }
+    #[test]
+    fn a_theme_like_windows_stays_so_when_both_are_switched() {
+        for dark in [true, false] {
+            assert_eq!(Theme::Auto.switched(dark), Theme::Auto);
+        }
+        for t in [Theme::Dark, Theme::Light] {
+            assert_eq!((t.switched(true), t.switched(false)), (Theme::Dark, Theme::Light));
+        }
     }
     #[test]
     fn timers_of_ones_own_stay_sensible() {

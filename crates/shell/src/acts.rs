@@ -549,6 +549,10 @@ impl App {
                 util::thread("dark mode", move || util::set_all_dark(on));
                 self.dirty |= topic::POWER;
             }
+            Act::Dark(on) => {
+                self.set(|c| c.look.theme = c.look.theme.switched(on));
+                self.act(Act::AllDark(on), at);
+            }
             Act::Bluetooth(on) => {
                 self.st.net.bluetooth = Some(on);
                 self.switch(net::Cmd::BluetoothPower(on));
