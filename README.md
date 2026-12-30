@@ -72,7 +72,7 @@ with the week. With many accounts the panel can put those of one service togethe
 permission, and a click opens that thread. Sessions of GitHub Copilot, in its app or in a terminal, and those of OpenCode or OpenChamber can do the same. Off until you switch it on
 under *Notifications*.
 
-**Quick settings** hold Wi-Fi, Bluetooth with the batteries of your devices, sound output, a volume for every app, brightness
+**Quick settings** hold Wi-Fi, Bluetooth with the batteries of your devices, which a click connects or lets go, sound output, a volume for every app, brightness
 (external monitors too), power mode, colour picker, night light, and the icons other programs keep in the notification area.
 The tiles can be chosen and put in order under *Settings → Quick settings*, where more of them wait: dark mode, airplane mode,
 hotspot, VPN, battery saver, muting the microphones, and what a second screen shows, as with <kbd>Win</kbd>+<kbd>P</kbd>.

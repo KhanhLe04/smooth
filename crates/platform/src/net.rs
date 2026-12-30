@@ -1,8 +1,8 @@
 //! Connection, Wi-Fi networks, Bluetooth.
 use crate::vpn::{self, Vpn};
-use crate::{headset, hotspot, Post};
+use crate::{headset, hotspot, link, Post};
 pub use smooth_core::bluetooth::Bluetooth;
-use smooth_core::bluetooth::{devices, kind, Level, Paired};
+use smooth_core::bluetooth::{address, devices, kind, Level, Paired};
 use smooth_core::hush::{out, Hush};
 use std::collections::HashMap;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
@@ -80,6 +80,10 @@ impl Net {
     }
     pub fn asked(&self, d: &Bluetooth) -> Option<Asked> {
         self.asked.iter().find(|a| a.device == d.container).copied()
+    }
+    /// Of a device that is asked over its link and not over its sound.
+    fn address(&self, device: u128) -> Option<u64> {
+        self.devices.iter().find(|d| d.container == device)?.address
     }
     fn listed(&mut self, devices: Vec<Bluetooth>) {
         // Done, or it has come or gone by itself since.
@@ -438,8 +442,9 @@ fn paired() -> Vec<Bluetooth> {
     const MAJOR: &HSTRING = h!("System.Devices.Aep.Bluetooth.Cod.Major");
     const MINOR: &HSTRING = h!("System.Devices.Aep.Bluetooth.Cod.Minor");
     const APPEARANCE: &HSTRING = h!("System.Devices.Aep.Bluetooth.Le.Appearance");
+    const ADDRESS: &HSTRING = h!("System.Devices.Aep.DeviceAddress");
     let ask = |low_energy: bool, selector: Result<HSTRING>| -> Result<Vec<Paired>> {
-        let all = DeviceInformation::FindAllAsyncAqsFilterAndAdditionalProperties(&selector?, &names(&[CONNECTED, DEVICE, MAJOR, MINOR, APPEARANCE]))?.join()?;
+        let all = DeviceInformation::FindAllAsyncAqsFilterAndAdditionalProperties(&selector?, &names(&[CONNECTED, DEVICE, MAJOR, MINOR, APPEARANCE, ADDRESS]))?.join()?;
         let one = |d: DeviceInformation| {
             let p = d.Properties().ok()?;
             let class = property(&p, MAJOR).zip(property(&p, MINOR));
@@ -449,6 +454,7 @@ fn paired() -> Vec<Bluetooth> {
                 low_energy,
                 container: property::<GUID>(&p, DEVICE).map_or(0, |g| g.to_u128()),
                 kind: kind(class, property(&p, APPEARANCE)),
+                address: property::<HSTRING>(&p, ADDRESS).map_or(0, |a| address(&a.to_string())),
             })
         };
         Ok(all.into_iter().filter_map(one).collect())
@@ -602,11 +608,28 @@ pub fn start(post: Post<Net>, changed: Post<()>) -> Sender<Cmd> {
                     net.ask(device, connect);
                     // The driver may keep us waiting for its answer.
                     post(net.clone());
-                    let taken = headset::ask(device, connect);
-                    later(&own, 600, Cmd::Asked(device, connect, if taken { 14 } else { 0 }));
+                    match net.address(device) {
+                        // Meanwhile everything else here goes on.
+                        Some(address) => {
+                            let own = own.clone();
+                            crate::util::thread("link", move || {
+                                let taken = link::ask(address, connect);
+                                later(&own, 300, Cmd::Asked(device, connect, if taken { 5 } else { 0 }));
+                            });
+                        }
+                        None => {
+                            let taken = headset::ask(device, connect);
+                            later(&own, 600, Cmd::Asked(device, connect, if taken { 14 } else { 0 }));
+                        }
+                    }
                 }
                 Cmd::Asked(device, connect, left) => {
-                    let done = headset::ends().iter().any(|e| e.of == device && e.open) == connect;
+                    let done = if net.devices.iter().any(|d| d.container == device && d.audio) {
+                        headset::ends().iter().any(|e| e.of == device && e.open) == connect
+                    } else {
+                        net.listed(paired());
+                        net.devices.iter().any(|d| d.container == device && d.connected) == connect
+                    };
                     if !done && left > 0 {
                         later(&own, 800, Cmd::Asked(device, connect, left - 1));
                     } else {
