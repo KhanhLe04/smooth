@@ -20,8 +20,10 @@ pub struct Bluetooth {
     pub kind: DeviceKind,
     /// Its number in Windows; 0 if it has none.
     pub container: u128,
-    /// Whether it can be asked to connect. Whatever makes no sound decides that for itself.
+    /// Whether its sound can be asked to connect.
     pub audio: bool,
+    /// Where to reach a device without sound that can be asked as well. With low energy alone there is no way to do so.
+    pub address: Option<u64>,
 }
 
 /// One way a device is paired. Many are there twice, once for each sort of Bluetooth.
@@ -33,6 +35,17 @@ pub struct Paired {
     /// The same number on everything that belongs to one device; 0 if Windows does not know.
     pub container: u128,
     pub kind: DeviceKind,
+    /// 0 if Windows does not say.
+    pub address: u64,
+}
+/// The number in an address as Windows writes it, such as `a0:b1:c2:d3:e4:f5`; 0 if it is none.
+pub fn address(text: &str) -> u64 {
+    let hex = text.replace(':', "");
+    if hex.len() == 12 {
+        u64::from_str_radix(&hex, 16).unwrap_or(0)
+    } else {
+        0
+    }
 }
 /// A battery, with the name and the number of what it was found on.
 #[derive(Clone, Debug, Default)]
@@ -109,6 +122,9 @@ pub fn devices(paired: Vec<Paired>, levels: &[Level], sound: &[(u128, bool)]) ->
         if d.audio {
             // Only the sound tells whether headphones are connected: the other half of them may stay with us without it.
             d.connected = ends.iter().any(|e| e.1);
+        } else if d.container != 0 && !ways.iter().any(|p| p.low_energy && p.connected) {
+            // While it is here with low energy, letting go of the other half would change nothing.
+            d.address = ways.iter().find(|p| !p.low_energy && p.address != 0).map(|p| p.address);
         }
     }
     for l in levels.iter().filter(|l| l.percent <= 100) {
@@ -145,7 +161,7 @@ pub fn rings(devices: &[Bluetooth]) -> Vec<(&Bluetooth, u8)> {
 mod tests {
     use super::*;
     fn paired(name: &str, container: u128, low_energy: bool, connected: bool) -> Paired {
-        Paired { name: name.into(), container, low_energy, connected, kind: DeviceKind::Other }
+        Paired { name: name.into(), container, low_energy, connected, ..Default::default() }
     }
     fn level(name: &str, container: u128, percent: u8) -> Level {
         Level { name: name.into(), container, percent }
@@ -212,6 +228,29 @@ mod tests {
         let all = vec![paired("Buds", 1, false, false), paired("Buds", 1, true, true), paired("Mouse", 2, true, true), paired("Big", 3, true, false), paired("Big", 4, false, true)];
         let v = devices(all, &[], &[(1, false), (1, false), (4, false), (4, true), (0, true)]);
         assert_eq!(v.iter().map(|d| (d.container, d.audio, d.connected)).collect::<Vec<_>>(), [(4, true, true), (2, false, true), (1, true, false)]);
+    }
+    #[test]
+    fn an_address_is_read_as_a_number() {
+        assert_eq!([address("a0:b1:c2:d3:e4:f5"), address("00:00:00:00:01:02")], [0xA0B1_C2D3_E4F5, 0x102]);
+        assert_eq!([address(""), address("a0:b1"), address("a0:b1:c2:d3:e4:xx")], [0; 3]);
+    }
+    #[test]
+    fn a_device_without_sound_is_asked_at_its_address() {
+        let at = |p: Paired, address| Paired { address, ..p };
+        let all = vec![
+            at(paired("Pad", 1, false, true), 10),
+            at(paired("Mouse", 2, true, true), 20),
+            at(paired("Buds", 3, false, true), 30),
+            at(paired("Unknown", 0, false, true), 40),
+            // Both ways, here with the one that nobody can end.
+            at(paired("Pen", 5, false, false), 50),
+            at(paired("Pen", 5, true, true), 51),
+            at(paired("Phone", 6, true, false), 61),
+            at(paired("Phone", 6, false, true), 60),
+        ];
+        let got: Vec<_> = devices(all, &[], &[(3, true)]).into_iter().map(|d| (d.name, d.address)).collect();
+        let want = [("Buds", None), ("Mouse", None), ("Pad", Some(10)), ("Pen", None), ("Phone", Some(60)), ("Unknown", None)];
+        assert_eq!(got, want.map(|(n, a)| (n.to_string(), a)));
     }
     #[test]
     fn three_rings_at_most_and_never_without_the_emptiest() {

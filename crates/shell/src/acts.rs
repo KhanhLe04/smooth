@@ -554,7 +554,13 @@ impl App {
                 self.switch(net::Cmd::BluetoothPower(on));
                 self.dirty |= topic::NET;
             }
+            Act::Paired(id) => {
+                self.st.device_open = (self.st.device_open != Some(id)).then_some(id);
+                self.dirty |= topic::VIEW;
+            }
             Act::Device(id, connect) => {
+                self.st.device_open = None;
+                self.dirty |= topic::VIEW;
                 let _ = self.to.net.send(net::Cmd::Ask(id, connect));
             }
             Act::Connect(ssid, ask) => {

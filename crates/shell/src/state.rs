@@ -350,6 +350,8 @@ pub enum Act {
     AllDark(bool),
     /// Connect a paired device, or let it go.
     Device(u128, bool),
+    /// Shows what a paired device can be asked, or hides it.
+    Paired(u128),
     Connect(String, bool),
     /// Shows what can be done with the network in use, or hides it.
     Network(String),
@@ -769,6 +771,8 @@ pub struct State {
     pub wifi_show: bool,
     /// The network in use, when it was clicked.
     pub wifi_open: Option<String>,
+    /// The Bluetooth device that was clicked.
+    pub device_open: Option<u128>,
     /// The network that is forgotten if somebody says yes.
     pub wifi_forget: Option<String>,
     pub switch: Vec<isize>,
@@ -958,6 +962,7 @@ impl State {
             wifi_ask: None,
             wifi_show: false,
             wifi_open: None,
+            device_open: None,
             wifi_forget: None,
             switch: vec![],
             pointed: None,
