@@ -544,15 +544,8 @@ impl App {
                 self.later(Tick::Night, 150);
                 self.dirty |= topic::POWER;
             }
-            Act::AllDark(on) => {
-                self.st.all_dark = on;
-                util::thread("dark mode", move || util::set_all_dark(on));
-                self.dirty |= topic::POWER;
-            }
-            Act::Dark(on) => {
-                self.set(|c| c.look.theme = c.look.theme.switched(on));
-                self.act(Act::AllDark(on), at);
-            }
+            Act::AllDark(on) => self.darken_windows(on),
+            Act::Dark(on) => self.darken(on),
             Act::Bluetooth(on) => {
                 self.st.net.bluetooth = Some(on);
                 self.switch(net::Cmd::BluetoothPower(on));
@@ -1091,7 +1084,37 @@ impl App {
                     self.say(tr("There is no such file"), &from);
                 }
             }
-            Field::Name | Field::Words | Field::Engine | Field::Github => self.set_field(None),
+            Field::Name | Field::Words | Field::Engine | Field::Github | Field::LightFrom | Field::DarkFrom => self.set_field(None),
+        }
+    }
+    fn darken_windows(&mut self, dark: bool) {
+        self.st.all_dark = dark;
+        util::thread("dark mode", move || util::set_all_dark(dark));
+        self.dirty |= topic::POWER;
+    }
+    fn darken(&mut self, dark: bool) {
+        let mut windows = false;
+        self.set(|c| windows = c.darken(dark));
+        if windows && !self.run.hands_off {
+            self.darken_windows(dark);
+        }
+    }
+    /// Make it dark or light when its time has come. Whoever switches by hand keeps that until the next time.
+    pub fn by_time(&mut self) {
+        let side = self.st.cfg.quick.dark_at(smooth_core::date::minutes(self.st.now));
+        if std::mem::replace(&mut self.dusk, side) == side {
+            return;
+        }
+        if let Some(dark) = side {
+            self.darken(dark);
+        }
+    }
+    /// Put the times into the fields where they can be changed.
+    pub fn write_times(&mut self) {
+        let q = &self.st.cfg.quick;
+        for (f, m) in [(Field::LightFrom, q.light_from), (Field::DarkFrom, q.dark_from)] {
+            let text = TextBox::new(&self.st.clock(m));
+            self.st.drafts.insert(f, text);
         }
     }
     /// Fields that hold a setting take effect when they are left.
@@ -1109,6 +1132,13 @@ impl App {
             Field::Engine => {
                 let own = if t.is_empty() || t.contains("://") { t } else { format!("https://{t}") };
                 self.set(|c| c.search.own = own)
+            }
+            Field::LightFrom | Field::DarkFrom => {
+                if let Some(m) = smooth_core::quickadd::time(&t) {
+                    self.set(|c| if f == Field::LightFrom { c.quick.light_from = m } else { c.quick.dark_from = m });
+                }
+                // Written like the clock, or as it was if that is no time.
+                self.write_times();
             }
             Field::Github => {
                 let name = feeds::github_user(&t).to_string();

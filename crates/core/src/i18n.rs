@@ -363,6 +363,9 @@ impl Locale {
     pub fn words(&self) -> &Words {
         &self.head().words
     }
+    pub(crate) fn half_day(&self, after_noon: bool) -> &'static str {
+        self.head().half_days[after_noon as usize]
+    }
     #[cfg(test)]
     pub fn text(&self, en: &'static str) -> &'static str {
         self.texts().one.get(en).copied().unwrap_or(en)
@@ -506,7 +509,7 @@ pub fn pair(name: impl std::fmt::Display, said: impl std::fmt::Display) -> Strin
 
 /// `{} PM`, or `下午{}` in Chinese.
 pub(crate) fn half_day(after_noon: bool) -> &'static str {
-    current().head().half_days[after_noon as usize]
+    current().half_day(after_noon)
 }
 
 /// A name from the list of the language, or from English where it has none.

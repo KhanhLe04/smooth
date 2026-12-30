@@ -273,7 +273,11 @@ pub fn all_dark() -> bool {
 }
 /// Make Windows and the apps dark or light, and tell them. That waits for each of them, so it needs a thread.
 pub fn set_all_dark(dark: bool) {
-    for v in ["SystemUsesLightTheme", "AppsUseLightTheme"] {
+    let all = ["SystemUsesLightTheme", "AppsUseLightTheme"];
+    if all.iter().all(|v| reg_u32(HKEY_CURRENT_USER, PERSONALIZE, v) == Some(!dark as u32)) {
+        return;
+    }
+    for v in all {
         let _ = reg_set_u32(HKEY_CURRENT_USER, PERSONALIZE, v, !dark as u32);
     }
     unsafe { SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, WPARAM(0), LPARAM(w!("ImmersiveColorSet").as_ptr() as isize), SMTO_ABORTIFHUNG, 1000, None) };

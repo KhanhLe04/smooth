@@ -933,9 +933,19 @@ pub struct QuickCfg {
     /// What can be pulled out, while there is something.
     pub drives: bool,
     pub theme_tile: ThemeTile,
+    /// Switch what the theme tile switches by the time of day.
+    pub by_time: bool,
+    /// When it gets light and dark, in minutes after midnight.
+    pub light_from: i64,
+    pub dark_from: i64,
 }
 
 impl QuickCfg {
+    /// Whether it is to be dark that many minutes after midnight. `None` when the time has no say in it.
+    pub fn dark_at(&self, minute: i64) -> Option<bool> {
+        let since = |m: i64| (m - self.light_from).rem_euclid(24 * 60);
+        (self.by_time && self.light_from != self.dark_from).then(|| since(minute) >= since(self.dark_from))
+    }
     pub fn toggle(&mut self, t: Tile) {
         if self.tiles.contains(&t) {
             self.tiles.retain(|x| *x != t);
@@ -1212,6 +1222,9 @@ impl Default for QuickCfg {
             chime: false,
             drives: true,
             theme_tile: ThemeTile::Both,
+            by_time: false,
+            light_from: 7 * 60,
+            dark_from: 19 * 60,
         }
     }
 }
@@ -1419,6 +1432,14 @@ impl Config {
     pub fn reads_notifications(&self) -> bool {
         self.home.notifications || self.alerts.in_pill || self.alerts.codes
     }
+    /// Make it dark or light, as the theme tile does. Returns whether Windows is to go along.
+    pub fn darken(&mut self, dark: bool) -> bool {
+        let both = self.quick.theme_tile == ThemeTile::Both;
+        // Alone it cannot follow Windows, which stays as it is.
+        let from = if both { self.look.theme } else { Theme::Dark };
+        self.look.theme = from.switched(dark);
+        both
+    }
     pub fn repair(&mut self) {
         // A language this version does not have, from a newer one or a typo, follows the system.
         if crate::i18n::find(&self.general.language).is_none() {
@@ -1432,6 +1453,9 @@ impl Config {
         self.bar.repair();
         let mut seen = std::collections::HashSet::new();
         self.quick.tiles.retain(|t| seen.insert(*t));
+        for m in [&mut self.quick.light_from, &mut self.quick.dark_from] {
+            *m = (*m).clamp(0, 24 * 60 - 1);
+        }
         if let Some(pins) = &mut self.bar.start_pins {
             pins.repair();
         }
@@ -1526,6 +1550,28 @@ mod tests {
         for t in [Theme::Dark, Theme::Light] {
             assert_eq!((t.switched(true), t.switched(false)), (Theme::Dark, Theme::Light));
         }
+    }
+    #[test]
+    fn smooth_alone_does_not_follow_windows() {
+        let mut c = Config::default();
+        assert!(c.darken(false));
+        assert_eq!(c.look.theme, Theme::Auto);
+        c.quick.theme_tile = ThemeTile::Smooth;
+        assert!(!c.darken(false));
+        assert_eq!(c.look.theme, Theme::Light);
+    }
+    #[test]
+    fn dark_and_light_by_the_time_of_day() {
+        let at = |light_from, dark_from, m| QuickCfg { by_time: true, light_from, dark_from, ..Default::default() }.dark_at(m);
+        for (m, dark) in [(0, true), (419, true), (420, false), (1139, false), (1140, true), (1439, true)] {
+            assert_eq!(at(420, 1140, m), Some(dark), "{m}");
+            // The other way round, for those who are up at night.
+            assert_eq!(at(1140, 420, m), Some(!dark), "{m}");
+        }
+        assert_eq!(at(420, 420, 420), None);
+        assert_eq!(QuickCfg::default().dark_at(0), None);
+        let c = Config::parse("[quick]\nlight_from = -5\ndark_from = 9999");
+        assert_eq!((c.quick.light_from, c.quick.dark_from), (0, 1439));
     }
     #[test]
     fn timers_of_ones_own_stay_sensible() {

@@ -2,7 +2,7 @@
 use super::bar::{battery_color, battery_glyph, device_color, device_glyph, net_glyph, percent, volume_glyph};
 use crate::state::*;
 use crate::ui::*;
-use smooth_core::config::{Theme, ThemeTile, Tile};
+use smooth_core::config::Tile;
 use smooth_core::i18n::{pair, tr};
 use smooth_core::{rect, Rect};
 use smooth_platform::drives::Drive;
@@ -411,11 +411,7 @@ fn small_tile(ui: &mut Ui, r: Rect, t: Tile) {
         }
         Tile::Theme => {
             name = if dark { tr("Dark") } else { tr("Light") };
-            let act = match st.cfg.quick.theme_tile {
-                ThemeTile::Both => Act::Dark(!dark),
-                ThemeTile::Smooth => Act::Set(Rc::new(move |c| c.look.theme = if dark { Theme::Light } else { Theme::Dark })),
-            };
-            (Some(dark), act)
+            (Some(dark), Act::Dark(!dark))
         }
         Tile::Screenshot => (None, Act::Url("ms-screenclip:".into())),
         Tile::ColourPicker => (None, Act::ColorPicker),
@@ -997,7 +993,7 @@ mod tests {
         assert!(matches!(&spot.alt, Act::Url(url) if url == "ms-settings:display"));
     }
     #[test]
-    fn the_theme_tile_switches_windows_too_unless_told_not_to() {
+    fn the_theme_tile_asks_for_the_other_side() {
         use crate::ui::tests::{screen, state, Easel};
         let mut st = state();
         st.cfg.quick.tiles = vec![Tile::Theme];
@@ -1005,13 +1001,6 @@ mod tests {
         let out = Easel::new().draw(&st, ctx, size(&st, ctx, Quick::Main), |ui| draw(ui, Quick::Main));
         let dark = out.spots.iter().any(|s| s.label == tr("Dark"));
         assert!(out.spots.iter().any(|s| matches!(s.act, Act::Dark(on) if on != dark)));
-
-        st.cfg.quick.theme_tile = ThemeTile::Smooth;
-        let out = Easel::new().draw(&st, ctx, size(&st, ctx, Quick::Main), |ui| draw(ui, Quick::Main));
-        let spot = out.spots.iter().find(|s| s.label == if dark { tr("Dark") } else { tr("Light") }).unwrap();
-        let Act::Set(change) = &spot.act else { panic!("it would switch more than Smooth") };
-        change(&mut st.cfg);
-        assert_eq!(st.cfg.look.theme, if dark { Theme::Light } else { Theme::Dark });
     }
     #[test]
     fn every_tile_that_was_chosen_is_there_and_answers() {

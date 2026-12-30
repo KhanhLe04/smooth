@@ -446,7 +446,7 @@ fn keys_of(p: Page) -> &'static [&'static str] {
             "home.remind_minutes",
             "home.ring",
         ],
-        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives", "quick.theme_tile"],
+        Page::Quick => &["quick.tiles", "quick.percent", "quick.all_screens", "quick.chime", "quick.drives", "quick.theme_tile", "quick.by_time", "quick.light_from", "quick.dark_from"],
         Page::Search => &[
             "search.engine",
             "search.files",
@@ -1012,8 +1012,14 @@ fn quick(l: &mut List) {
             tile(l, *t, None);
         }
     }
-    if st.cfg.quick.tiles.contains(&Tile::Theme) {
-        l.pick(tr("What the theme tile switches"), "", picks!(st.cfg.quick.theme_tile, quick.theme_tile; "Smooth + Windows" => ThemeTile::Both, "Smooth" => ThemeTile::Smooth));
+    let q = &st.cfg.quick;
+    if q.by_time || q.tiles.contains(&Tile::Theme) {
+        l.pick(tr("What the theme tile switches"), "", picks!(q.theme_tile, quick.theme_tile; "Smooth + Windows" => ThemeTile::Both, "Smooth" => ThemeTile::Smooth));
+    }
+    l.toggle(tr("Dark and light by the time of day"), tr("Switches the same as the theme tile"), q.by_time, |c| c.quick.by_time ^= true);
+    if q.by_time {
+        l.field(tr("Light from"), "", Field::LightFrom, &st.clock(q.light_from));
+        l.field(tr("Dark from"), "", Field::DarkFrom, &st.clock(q.dark_from));
     }
     l.toggle(tr("Sticks and disks to eject"), tr("A line for each one, only while it is plugged in"), st.cfg.quick.drives, |c| c.quick.drives ^= true);
     l.section(tr("Sliders"));
